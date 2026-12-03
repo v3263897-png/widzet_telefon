@@ -9,8 +9,277 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    background: #141210;
+    color: #ece6dc;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  body { display: flex; justify-content: center; padding: 32px 20px 40px; }
 
+  .app {
+    width: 100%; max-width: 380px;
+    display: grid; grid-template-columns: 1fr;
+    grid-template-areas: "header" "clock" "card" "lessons-header" "lessons";
+  }
+  .header        { grid-area: header; }
+  .clock         { grid-area: clock; }
+  .card          { grid-area: card; }
+  .lessons-header{ grid-area: lessons-header; }
+  .lessons       { grid-area: lessons; }
+
+  .header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 20px; padding-bottom: 14px;
+    border-bottom: 1px solid #2a2723;
+  }
+  .day {
+    font-family: 'Lora', Georgia, serif; font-size: 28px; font-weight: 500;
+    letter-spacing: -0.5px; line-height: 1; color: #f2ece1;
+  }
+  .header-right { display: flex; align-items: center; gap: 10px; padding-bottom: 3px; }
+  .date {
+    font-size: 11px; color: #6b6660; letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .edit-btn {
+    background: none; border: 1px solid #2a2723; color: #8a857e;
+    width: 28px; height: 28px; border-radius: 14px; cursor: pointer;
+    font-size: 14px; line-height: 1; display: flex; align-items: center; justify-content: center;
+  }
+  .edit-btn:active { background: #1c1a17; color: #e6a95c; border-color: #e6a95c; }
+
+  .clock {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 20px; padding: 10px 4px;
+    font-size: 12px; color: #6b6660; letter-spacing: 0.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .clock .now {
+    font-family: 'Lora', Georgia, serif; font-size: 18px;
+    color: #b5afa6; letter-spacing: 0.5px;
+  }
+  .clock .tz {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px;
+  }
+
+  .card {
+    text-align: center; margin-bottom: 28px; padding: 32px 20px 26px;
+    background: #1c1a17; border: 1px solid #2a2723; border-radius: 24px;
+  }
+  .status {
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: #8a857e; margin-bottom: 10px; font-weight: 500;
+  }
+  .status.lesson { color: #e6a95c; }
+  .status.break  { color: #a8c090; }
+
+  .subject {
+    font-family: 'Lora', Georgia, serif; font-size: 22px; font-weight: 500;
+    color: #f2ece1; margin-bottom: 26px; min-height: 28px; letter-spacing: -0.2px;
+  }
+
+  .timer {
+    font-family: 'Lora', Georgia, serif; font-size: 56px; font-weight: 400;
+    line-height: 1; color: #f2ece1; font-variant-numeric: tabular-nums;
+    letter-spacing: -1px; margin-bottom: 8px;
+  }
+
+  .sub {
+    font-size: 10px; color: #6b6660; letter-spacing: 1.5px;
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+
+  .until {
+    font-family: 'Lora', Georgia, serif; font-size: 14px; color: #8a857e;
+    letter-spacing: 0.3px; margin-bottom: 20px;
+  }
+  .until .time-val {
+    color: #f2ece1; font-variant-numeric: tabular-nums;
+    font-weight: 500; margin-left: 4px;
+  }
+  .until.lesson .time-val { color: #e6a95c; }
+  .until.break  .time-val { color: #a8c090; }
+[03.12.2026 22:44] фывфыв: .progress-track {
+    height: 2px; background: #2a2723; border-radius: 1px; overflow: hidden; margin: 0 8px;
+  }
+  .progress-fill {
+    height: 100%; background: #e6a95c; border-radius: 1px;
+    transition: width 0.6s linear, background 0.4s;
+  }
+  .progress-fill.break { background: #a8c090; }
+
+  .lessons-header {
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    color: #524e48; margin-bottom: 10px; padding: 0 4px;
+  }
+
+  .lesson {
+    display: flex; align-items: center; padding: 13px 4px;
+    border-bottom: 1px solid #211f1c; transition: opacity 0.3s;
+  }
+  .lesson:last-child { border-bottom: none; }
+  .lesson .num {
+    font-family: 'Lora', Georgia, serif; font-size: 13px; font-style: italic;
+    color: #524e48; width: 26px; flex-shrink: 0;
+  }
+  .lesson .lsubject {
+    flex: 1; font-size: 14px; color: #b5afa6; text-align: left;
+  }
+  .lesson .time {
+    font-size: 11px; color: #524e48; font-variant-numeric: tabular-nums; letter-spacing: 0.3px;
+  }
+
+  .lesson.past { opacity: 0.4; }
+  .lesson.current .lsubject { color: #e6a95c; font-weight: 500; }
+  .lesson.current .num,
+  .lesson.current .time { color: #e6a95c; }
+  .lesson.current.break-row .lsubject,
+  .lesson.current.break-row .num,
+  .lesson.current.break-row .time { color: #a8c090; }
+
+  .empty {
+    text-align: center; padding: 30px; color: #524e48;
+    font-size: 13px; letter-spacing: 1px;
+  }
+
+  .modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px; z-index: 100; backdrop-filter: blur(4px);
+  }
+  .modal.open { display: flex; }
+  .modal-content {
+    background: #1c1a17; border: 1px solid #2a2723; border-radius: 20px;
+    width: 100%; max-width: 440px; max-height: 90vh;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 20px; border-bottom: 1px solid #2a2723;
+  }
+  .modal-title { font-family: 'Lora', Georgia, serif; font-size: 18px; color: #f2ece1; }
+  .close-btn {
+    background: none; border: none; color: #8a857e;
+    font-size: 24px; cursor: pointer; line-height: 1; padding: 0;
+    width: 24px; height: 24px;
+  }
+  .tabs { display: flex; border-bottom: 1px solid #2a2723; }
+  .tab {
+    flex: 1; background: none; border: none; color: #6b6660;
+    padding: 12px; font-size: 11px; letter-spacing: 1.5px;
+    text-transform: uppercase; cursor: pointer; font-weight: 500;
+    border-bottom: 2px solid transparent;
+  }
+  .tab.active { color: #e6a95c; border-bottom-color: #e6a95c; }
+  .tab-content { flex: 1; overflow-y: auto; padding: 16px 20px; }
+  .tab-content.hidden { display: none; }
+
+  .day-tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .day-tab {
+    background: none; border: 1px solid #2a2723; color: #8a857e;
+    padding: 6px 12px; border-radius: 14px; font-size: 12px;
+    cursor: pointer; font-family: inherit;
+  }
+  .day-tab.active { background: #e6a95c; color: #141210; border-color: #e6a95c; }
+
+  .lesson-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .lesson-row .num {
+    font-family: 'Lora', Georgia, serif; font-style: italic; color: #524e48;
+    width: 18px; font-size: 12px; text-align: right; flex-shrink: 0;
+  }
+  .lesson-row input[type="text"] {
+    flex: 1; min-width: 0; background: #141210;
+    border: 1px solid #2a2723; color: #ece6dc;
+    padding: 8px 10px; border-radius: 8px; font-size: 13px; font-family: inherit;
+  }
+  .lesson-row input[type="text"]:focus { outline: none; border-color: #e6a95c; }
+
+  .icon-btn {
+    background: none; border: 1px solid #2a2723; color: #8a857e;
+    width: 28px; height: 28px; border-radius: 8px; cursor: pointer;
+    font-size: 12px; flex-shrink: 0; font-family: inherit;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .icon-btn:active { background: #2a2723; }
+  .icon-btn:disabled { opacity: 0.3; cursor: default; }
+  .icon-btn.danger { color: #c07070; }
+[03.12.2026 22:44] фывфыв: .add-btn {
+    background: none; border: 1px dashed #3a3632; color: #8a857e;
+    padding: 10px; width: 100%; border-radius: 8px; cursor: pointer;
+    font-size: 11px; letter-spacing: 1.2px; margin-top: 8px;
+    text-transform: uppercase; font-family: inherit;
+  }
+  .add-btn:active { background: #1a1815; color: #e6a95c; border-color: #e6a95c; }
+
+  .bell-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .bell-row .num {
+    font-family: 'Lora', Georgia, serif; font-style: italic; color: #524e48;
+    width: 18px; font-size: 12px; text-align: right; flex-shrink: 0;
+  }
+  .bell-row input[type="time"] {
+    flex: 1; min-width: 0; background: #141210;
+    border: 1px solid #2a2723; color: #ece6dc;
+    padding: 8px 10px; border-radius: 8px; font-size: 13px;
+    font-family: inherit; font-variant-numeric: tabular-nums;
+    color-scheme: dark;
+  }
+  .bell-row input[type="time"]:focus { outline: none; border-color: #e6a95c; }
+  .bell-row .sep { color: #524e48; font-size: 12px; }
+
+  .modal-footer {
+    display: flex; gap: 10px; padding: 14px 20px;
+    border-top: 1px solid #2a2723;
+  }
+  .btn-primary, .btn-secondary {
+    flex: 1; padding: 12px; border-radius: 10px; font-size: 12px;
+    letter-spacing: 1.2px; text-transform: uppercase; cursor: pointer;
+    font-weight: 500; font-family: inherit;
+  }
+  .btn-primary { background: #e6a95c; color: #141210; border: none; }
+  .btn-primary:active { background: #d19a4f; }
+  .btn-secondary { background: none; border: 1px solid #2a2723; color: #8a857e; }
+  .btn-secondary:active { background: #1a1815; }
+
+  @media (orientation: landscape) and (min-width: 560px) {
+    body { padding: 20px 28px; align-items: center; }
+    .app {
+      max-width: 900px;
+      grid-template-columns: minmax(260px, 1fr) minmax(260px, 1fr);
+      grid-template-areas:
+        "header  lessons-header"
+        "clock   lessons-header"
+        "card    lessons";
+      column-gap: 32px; row-gap: 0; align-items: start;
+    }
+    .header { margin-bottom: 12px; padding-bottom: 10px; border-bottom: none; }
+    .day { font-size: 26px; }
+    .clock { margin-bottom: 16px; padding: 0 4px; }
+    .card { margin-bottom: 0; padding: 24px 20px 22px; align-self: start; }
+    .subject { font-size: 20px; margin-bottom: 16px; }
+    .timer { font-size: 60px; }
+    .until { margin-bottom: 16px; }
+    .lessons-header { align-self: end; margin-bottom: 8px; padding-left: 4px; }
+    .lessons { align-self: start; max-height: calc(100vh - 120px); overflow-y: auto; }
+    .lesson { padding: 10px 4px; }
+  }
+
+  @media (orientation: landscape) and (max-height: 400px) {
+    .header { margin-bottom: 8px; padding-bottom: 6px; }
+    .day { font-size: 22px; }
+    .clock { margin-bottom: 10px; }
+    .clock .now { font-size: 15px; }
+    .card { padding: 16px 16px 14px; }
+    .subject { font-size: 16px; margin-bottom: 10px; }
+    .timer { font-size: 44px; }
+    .until { margin-bottom: 10px; font-size: 12px; }
+    .lesson { padding: 8px 4px; }
+  }
+</style>
 </head>
 <body>
 <div class="app">
@@ -39,7 +308,7 @@
   <div class="lessons-header">Сегодня</div>
   <div class="lessons" id="lessons"></div>
 </div>
-<div class="modal" id="modal">
+[03.12.2026 22:44] фывфыв: <div class="modal" id="modal">
   <div class="modal-content">
     <div class="modal-header">
       <div class="modal-title">Редактирование</div>
@@ -65,6 +334,350 @@
   </div>
 </div>
 
-<script src="script.js" defer></script>
+<script>
+/* ===== ДАННЫЕ ПО УМОЛЧАНИЮ ===== */
+const DEFAULT_SCHEDULE = {
+  1: ["РОВ","Английский","История","Алгебра","Русс.яз","Литература","Алгебра","Физра"],
+  2: ["Геометрия","Геометрия","История","Физика","География","Химия","Обзр"],
+  3: ["География","Общество","Биология","Вероят","Английский","Физика"],
+  4: ["Рмг","Алгебра","Биология","Информатика","Информатика","Русский","Литература"],
+  5: ["Физика","Физ-ра","Труд","Английский","Русский","Литература","Химия"]
+};
+const DEFAULT_BELLS = [
+  [480, 520], [530, 570], [580, 620], [635, 675],
+  [690, 730], [740, 780], [790, 830], [840, 880]
+];
+
+const STORAGE_KEY = 'schedule_data_v1';
+
+let SCHEDULE = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
+let BELLS = DEFAULT_BELLS.map(b => [...b]);
+
+(function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.schedule && typeof d.schedule === 'object') SCHEDULE = d.schedule;
+    if (Array.isArray(d.bells) && d.bells.length) BELLS = d.bells;
+  } catch (e) {}
+})();
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ schedule: SCHEDULE, bells: BELLS }));
+  } catch (e) {}
+}
+
+/* ===== УТИЛИТЫ ===== */
+const DAY_NAMES = ["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
+const pad = n => String(n).padStart(2, '0');
+const fmtStart = min => ${Math.floor(min/60)}:${pad(min%60)};
+const fmtTimer = sec => {
+  sec = Math.max(0, sec);
+  return ${pad(Math.floor(sec/60))}:${pad(sec%60)};
+};
+const minToTime = m => ${pad(Math.floor(m/60))}:${pad(m%60)};
+const timeToMin = t => { const [h,m] = t.split(':').map(Number); return h*60+m; };
+const escapeAttr = s => String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+
+function deviceTZ() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    return tz.split('/').pop().replace(/_/g, ' ').toUpperCase();
+  } catch (e) { return ''; }
+}
+const TZ_NAME = deviceTZ();
+
+/* ===== ЛОГИКА ===== */
+function calcState(now) {
+  const dow = now.getDay();
+  const totalSec = now.getHours()*3600 + now.getMinutes()*60 + now.getSeconds();
+  const minNow = Math.floor(totalSec / 60);
+  const lessons = SCHEDULE[dow];
+  if (!lessons  !lessons.length  !BELLS.length) return { type: 'off' };
+
+  const total = Math.min(lessons.length, BELLS.length);
+  const startOfDay = BELLS[0][0];
+  const endOfDay = BELLS[total - 1][1];
+
+  if (minNow < startOfDay) {
+    return { type: 'before', label: 'До уроков', subject: lessons[0],
+      remainSec: startOfDay*60 - totalSec, progress: 0, lessonIdx: -1, endMin: startOfDay };
+  }
+  if (minNow >= endOfDay) return { type: 'done' };
+
+  for (let i = 0; i < total; i++) {
+    const s = BELLS[i][0], e = BELLS[i][1];
+    if (minNow >= s && minNow < e) {
+      return { type: 'lesson', label: Урок ${i+1}, subject: lessons[i],
+[03.12.2026 22:44] фывфыв: remainSec: e*60 - totalSec, progress: ((minNow - s)/(e - s))*100,
+        lessonIdx: i, endMin: e };
+    }
+    if (i < total - 1) {
+      const ns = BELLS[i+1][0];
+      if (minNow >= e && minNow < ns) {
+        return { type: 'break', label: 'Перемена', subject: lessons[i+1],
+          remainSec: ns*60 - totalSec, progress: ((minNow - e)/(ns - e))*100,
+          lessonIdx: i, endMin: ns };
+      }
+    }
+  }
+  return { type: 'done' };
+}
+
+function renderList(state, dow) {
+  const lessons = SCHEDULE[dow] || [];
+  const listEl = document.getElementById('lessons');
+  if (!lessons.length) {
+    listEl.innerHTML = '<div class="empty">— Уроков нет —</div>';
+    return;
+  }
+  listEl.innerHTML = lessons.map((subj, i) => {
+    let cls = 'lesson';
+    if (state.type === 'lesson' && state.lessonIdx === i) cls += ' current';
+    else if (state.type === 'break' && state.lessonIdx + 1 === i) cls += ' current break-row';
+    else if (state.type === 'before' && i === 0) cls += ' current';
+    else if (state.type === 'done') cls += ' past';
+    else if (state.type === 'lesson' && i < state.lessonIdx) cls += ' past';
+    else if (state.type === 'break' && i <= state.lessonIdx) cls += ' past';
+
+    const bell = BELLS[i];
+    const timeStr = bell ? fmtStart(bell[0]) : '';
+    return <div class="${cls}">
+      <div class="num">${i+1}</div>
+      <div class="lsubject">${subj}</div>
+      <div class="time">${timeStr}</div>
+    </div>;
+  }).join('');
+}
+
+/* ===== РЕНДЕР ===== */
+function render() {
+  const now = new Date();
+  const dow = now.getDay();
+
+  document.getElementById('clock-now').textContent =
+    ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())};
+  document.getElementById('clock-tz').textContent = TZ_NAME || 'LOCAL';
+
+  document.getElementById('day').textContent = DAY_NAMES[dow];
+  document.getElementById('date').textContent =
+    now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+
+  const state = calcState(now);
+  const statusEl  = document.getElementById('status');
+  const subjectEl = document.getElementById('subject');
+  const timerEl   = document.getElementById('timer');
+  const subEl     = document.getElementById('sub');
+  const untilEl   = document.getElementById('until');
+  const progEl    = document.getElementById('progress');
+
+  statusEl.className = 'status';
+  progEl.className = 'progress-fill';
+  untilEl.className = 'until';
+  untilEl.innerHTML = '';
+
+  if (state.type === 'off') {
+    statusEl.textContent = 'Сегодня';
+    subjectEl.textContent = 'Уроков нет';
+    timerEl.textContent = '—';
+    subEl.textContent = 'отдых';
+    progEl.style.width = '0%';
+  } else if (state.type === 'done') {
+    statusEl.textContent = 'Готово';
+    subjectEl.textContent = 'На сегодня всё';
+    timerEl.textContent = '✓';
+    subEl.textContent = 'до завтра';
+    progEl.style.width = '100%';
+  } else {
+    if (state.type === 'break') statusEl.classList.add('break');
+    else statusEl.classList.add('lesson');
+
+    statusEl.textContent = state.label;
+    subjectEl.textContent = state.type === 'break' ? → ${state.subject} : state.subject;
+    timerEl.textContent = fmtTimer(state.remainSec);
+
+    if (state.type === 'lesson') {
+      subEl.textContent = 'до звонка';
+      untilEl.classList.add('lesson');
+      untilEl.innerHTML = Звонок в&nbsp;<span class="time-val">${fmtStart(state.endMin)}</span>;
+    } else if (state.type === 'break') {
+      subEl.textContent = 'до конца перемены';
+      untilEl.classList.add('break');
+      untilEl.innerHTML = Урок в&nbsp;<span class="time-val">${fmtStart(state.endMin)}</span>;
+    } else {
+      subEl.textContent = 'до первого урока';
+      untilEl.innerHTML = Начало в&nbsp;<span class="time-val">${fmtStart(state.endMin)}</span>;
+    }
+
+    progEl.style.width = ${Math.max(0, Math.min(100, state.progress))}%;
+    if (state.type === 'break') progEl.classList.add('break');
+  }
+
+  renderList(state, dow);
+}
+
+/* ===== РЕДАКТОР ===== */
+let editState = null;
+let editDay = 1;
+[03.12.2026 22:44] фывфыв: function openEditor() {
+  editState = {
+    schedule: JSON.parse(JSON.stringify(SCHEDULE)),
+    bells: BELLS.map(b => [...b])
+  };
+  const d = new Date().getDay();
+    editDay = (d === 0 || d === 6) ? 1 : d;
+  if (!editState.schedule[editDay]) editState.schedule[editDay] = [];
+  renderEditor();
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeEditor() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+function renderEditor() {
+  renderDayTabs();
+  renderLessonsEditor();
+  renderBellsEditor();
+}
+
+function renderDayTabs() {
+  const days = [
+    { n: 1, l: 'Пн' }, { n: 2, l: 'Вт' }, { n: 3, l: 'Ср' },
+    { n: 4, l: 'Чт' }, { n: 5, l: 'Пт' }
+  ];
+  document.getElementById('day-tabs').innerHTML = days.map(d =>
+    <button class="day-tab ${d.n === editDay ? 'active' : ''}" data-day="${d.n}">${d.l}</button>
+  ).join('');
+  document.querySelectorAll('.day-tab').forEach(btn => {
+    btn.onclick = () => {
+      editDay = +btn.dataset.day;
+      if (!editState.schedule[editDay]) editState.schedule[editDay] = [];
+      renderEditor();
+    };
+  });
+}
+function renderLessonsEditor() {
+  const list = editState.schedule[editDay] || [];
+  const el = document.getElementById('lessons-editor');
+  if (!list.length) {
+    el.innerHTML = '<div style="color:#524e48;text-align:center;padding:20px;font-size:12px;">Уроков нет</div>';
+  } else {
+    el.innerHTML = list.map((subj, i) => 
+      <div class="lesson-row">
+        <div class="num">${i+1}</div>
+        <input type="text" data-idx="${i}" value="${escapeAttr(subj)}" placeholder="Предмет">
+        <button class="icon-btn" data-up="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button class="icon-btn danger" data-del="${i}">×</button>
+      </div>
+    ).join('');
+    el.querySelectorAll('input[type="text"]').forEach(inp => {
+      inp.oninput = () => { editState.schedule[editDay][+inp.dataset.idx] = inp.value; };
+    });
+    el.querySelectorAll('[data-del]').forEach(btn => {
+      btn.onclick = () => {
+        editState.schedule[editDay].splice(+btn.dataset.del, 1);
+        renderEditor();
+      };
+    });
+    el.querySelectorAll('[data-up]').forEach(btn => {
+      btn.onclick = () => {
+        const i = +btn.dataset.up;
+        if (i > 0) {
+          const arr = editState.schedule[editDay];
+          [arr[i-1], arr[i]] = [arr[i], arr[i-1]];
+          renderEditor();
+        }
+      };
+    });
+  }
+}
+
+function renderBellsEditor() {
+  const el = document.getElementById('bells-editor');
+  el.innerHTML = editState.bells.map((b, i) => 
+    <div class="bell-row">
+      <div class="num">${i+1}</div>
+      <input type="time" data-idx="${i}" data-field="start" value="${minToTime(b[0])}">
+      <span class="sep">—</span>
+      <input type="time" data-idx="${i}" data-field="end" value="${minToTime(b[1])}">
+      <button class="icon-btn danger" data-del="${i}">×</button>
+    </div>
+  ).join('');
+  el.querySelectorAll('input[type="time"]').forEach(inp => {
+    inp.oninput = () => {
+      const v = inp.value;
+      if (!v) return;
+      const i = +inp.dataset.idx;
+      const m = timeToMin(v);
+      if (inp.dataset.field === 'start') editState.bells[i][0] = m;
+      else editState.bells[i][1] = m;
+    };
+  });
+  el.querySelectorAll('[data-del]').forEach(btn => {
+    btn.onclick = () => {
+      if (editState.bells.length <= 1) return;
+      editState.bells.splice(+btn.dataset.del, 1);
+      renderEditor();
+    };
+  });
+}
+document.getElementById('edit-btn').onclick = openEditor;
+document.getElementById('close-btn').onclick = closeEditor;
+
+document.querySelectorAll('.tab').forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(x => x.classList.add('hidden'));
+    t.classList.add('active');
+    document.getElementById('tab-' + t.dataset.tab).classList.remove('hidden');
+  };
+});
+[03.12.2026 22:44] фывфыв: document.getElementById('add-lesson').onclick = () => {
+  if (!editState.schedule[editDay]) editState.schedule[editDay] = [];
+  editState.schedule[editDay].push('');
+  renderEditor();
+};
+
+document.getElementById('add-bell').onclick = () => {
+  const last = editState.bells[editState.bells.length - 1];
+  const start = last[1] + 10;
+  const end = start + 40;
+  editState.bells.push([start, end]);
+  renderEditor();
+};
+
+document.getElementById('save-btn').onclick = () => {
+  SCHEDULE = editState.schedule;
+  BELLS = editState.bells;
+  saveData();
+  closeEditor();
+  render();
+};
+
+document.getElementById('reset-btn').onclick = () => {
+  if (!confirm('Сбросить расписание и звонки к исходным?')) return;
+  editState = {
+    schedule: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)),
+    bells: DEFAULT_BELLS.map(b => [...b])
+  };
+  renderEditor();
+};
+setInterval(render, 1000);
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    render();
+    clearInterval(window.__tick);
+    window.__tick = setInterval(render, 1000);
+  }
+});
+window.addEventListener('focus', render);
+window.addEventListener('pageshow', render);
+
+render();
+</script>
 </body>
 </html>

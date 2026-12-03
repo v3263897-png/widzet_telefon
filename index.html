@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
     background: #141210;
     color: #ece6dc;
@@ -104,7 +104,7 @@
   }
   .until.lesson .time-val { color: #e6a95c; }
   .until.break  .time-val { color: #a8c090; }
-[03.12.2026 22:44] фывфыв: .progress-track {
+.progress-track {
     height: 2px; background: #2a2723; border-radius: 1px; overflow: hidden; margin: 0 8px;
   }
   .progress-fill {
@@ -208,7 +208,7 @@
   .icon-btn:active { background: #2a2723; }
   .icon-btn:disabled { opacity: 0.3; cursor: default; }
   .icon-btn.danger { color: #c07070; }
-[03.12.2026 22:44] фывфыв: .add-btn {
+.add-btn {
     background: none; border: 1px dashed #3a3632; color: #8a857e;
     padding: 10px; width: 100%; border-radius: 8px; cursor: pointer;
     font-size: 11px; letter-spacing: 1.2px; margin-top: 8px;
@@ -280,6 +280,7 @@
     .lesson { padding: 8px 4px; }
   }
 </style>
+
 </head>
 <body>
 <div class="app">
@@ -308,7 +309,7 @@
   <div class="lessons-header">Сегодня</div>
   <div class="lessons" id="lessons"></div>
 </div>
-[03.12.2026 22:44] фывфыв: <div class="modal" id="modal">
+<div class="modal" id="modal">
   <div class="modal-content">
     <div class="modal-header">
       <div class="modal-title">Редактирование</div>
@@ -372,12 +373,12 @@ function saveData() {
 /* ===== УТИЛИТЫ ===== */
 const DAY_NAMES = ["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
 const pad = n => String(n).padStart(2, '0');
-const fmtStart = min => ${Math.floor(min/60)}:${pad(min%60)};
+const fmtStart = min => `${Math.floor(min/60)}:${pad(min%60)}`;
 const fmtTimer = sec => {
   sec = Math.max(0, sec);
-  return ${pad(Math.floor(sec/60))}:${pad(sec%60)};
+  return `${pad(Math.floor(sec/60))}:${pad(sec%60)}`;
 };
-const minToTime = m => ${pad(Math.floor(m/60))}:${pad(m%60)};
+const minToTime = m => `${pad(Math.floor(m/60))}:${pad(m%60)}`;
 const timeToMin = t => { const [h,m] = t.split(':').map(Number); return h*60+m; };
 const escapeAttr = s => String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 
@@ -395,7 +396,7 @@ function calcState(now) {
   const totalSec = now.getHours()*3600 + now.getMinutes()*60 + now.getSeconds();
   const minNow = Math.floor(totalSec / 60);
   const lessons = SCHEDULE[dow];
-  if (!lessons  !lessons.length  !BELLS.length) return { type: 'off' };
+  if (!lessons || !lessons.length || !BELLS.length) return { type: 'off' };
 
   const total = Math.min(lessons.length, BELLS.length);
   const startOfDay = BELLS[0][0];
@@ -410,8 +411,8 @@ function calcState(now) {
   for (let i = 0; i < total; i++) {
     const s = BELLS[i][0], e = BELLS[i][1];
     if (minNow >= s && minNow < e) {
-      return { type: 'lesson', label: Урок ${i+1}, subject: lessons[i],
-[03.12.2026 22:44] фывфыв: remainSec: e*60 - totalSec, progress: ((minNow - s)/(e - s))*100,
+      return { type: 'lesson', label: `Урок ${i+1}`, subject: lessons[i],
+remainSec: e*60 - totalSec, progress: ((minNow - s)/(e - s))*100,
         lessonIdx: i, endMin: e };
     }
     if (i < total - 1) {
@@ -444,11 +445,11 @@ function renderList(state, dow) {
 
     const bell = BELLS[i];
     const timeStr = bell ? fmtStart(bell[0]) : '';
-    return <div class="${cls}">
+    return `<div class="${cls}">
       <div class="num">${i+1}</div>
-      <div class="lsubject">${subj}</div>
+      <div class="lsubject">${escapeAttr(subj)}</div>
       <div class="time">${timeStr}</div>
-    </div>;
+    </div>`;
   }).join('');
 }
 
@@ -458,7 +459,7 @@ function render() {
   const dow = now.getDay();
 
   document.getElementById('clock-now').textContent =
-    ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())};
+    `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
   document.getElementById('clock-tz').textContent = TZ_NAME || 'LOCAL';
 
   document.getElementById('day').textContent = DAY_NAMES[dow];
@@ -495,23 +496,23 @@ function render() {
     else statusEl.classList.add('lesson');
 
     statusEl.textContent = state.label;
-    subjectEl.textContent = state.type === 'break' ? → ${state.subject} : state.subject;
+    subjectEl.textContent = state.type === 'break' ? `→ ${state.subject}` : state.subject;
     timerEl.textContent = fmtTimer(state.remainSec);
 
     if (state.type === 'lesson') {
       subEl.textContent = 'до звонка';
       untilEl.classList.add('lesson');
-      untilEl.innerHTML = Звонок в&nbsp;<span class="time-val">${fmtStart(state.endMin)}</span>;
+      untilEl.innerHTML = `Звонок в&nbsp;<span class="time-val">${fmtStart(state.endMin)}</span>`;
     } else if (state.type === 'break') {
       subEl.textContent = 'до конца перемены';
       untilEl.classList.add('break');
-      untilEl.innerHTML = Урок в&nbsp;<span class="time-val">${fmtStart(state.endMin)}</span>;
+      untilEl.innerHTML = `Урок в&nbsp;<span class="time-val">${fmtStart(state.endMin)}</span>`;
     } else {
       subEl.textContent = 'до первого урока';
-      untilEl.innerHTML = Начало в&nbsp;<span class="time-val">${fmtStart(state.endMin)}</span>;
+      untilEl.innerHTML = `Начало в&nbsp;<span class="time-val">${fmtStart(state.endMin)}</span>`;
     }
 
-    progEl.style.width = ${Math.max(0, Math.min(100, state.progress))}%;
+    progEl.style.width = `${Math.max(0, Math.min(100, state.progress))}%`;
     if (state.type === 'break') progEl.classList.add('break');
   }
 
@@ -521,7 +522,7 @@ function render() {
 /* ===== РЕДАКТОР ===== */
 let editState = null;
 let editDay = 1;
-[03.12.2026 22:44] фывфыв: function openEditor() {
+function openEditor() {
   editState = {
     schedule: JSON.parse(JSON.stringify(SCHEDULE)),
     bells: BELLS.map(b => [...b])
@@ -549,7 +550,7 @@ function renderDayTabs() {
     { n: 4, l: 'Чт' }, { n: 5, l: 'Пт' }
   ];
   document.getElementById('day-tabs').innerHTML = days.map(d =>
-    <button class="day-tab ${d.n === editDay ? 'active' : ''}" data-day="${d.n}">${d.l}</button>
+    `<button class="day-tab ${d.n === editDay ? 'active' : ''}" data-day="${d.n}">${d.l}</button>`
   ).join('');
   document.querySelectorAll('.day-tab').forEach(btn => {
     btn.onclick = () => {
@@ -566,12 +567,12 @@ function renderLessonsEditor() {
     el.innerHTML = '<div style="color:#524e48;text-align:center;padding:20px;font-size:12px;">Уроков нет</div>';
   } else {
     el.innerHTML = list.map((subj, i) => 
-      <div class="lesson-row">
+      `<div class="lesson-row">
         <div class="num">${i+1}</div>
         <input type="text" data-idx="${i}" value="${escapeAttr(subj)}" placeholder="Предмет">
         <button class="icon-btn" data-up="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
         <button class="icon-btn danger" data-del="${i}">×</button>
-      </div>
+      </div>`
     ).join('');
     el.querySelectorAll('input[type="text"]').forEach(inp => {
       inp.oninput = () => { editState.schedule[editDay][+inp.dataset.idx] = inp.value; };
@@ -598,13 +599,13 @@ function renderLessonsEditor() {
 function renderBellsEditor() {
   const el = document.getElementById('bells-editor');
   el.innerHTML = editState.bells.map((b, i) => 
-    <div class="bell-row">
+    `<div class="bell-row">
       <div class="num">${i+1}</div>
       <input type="time" data-idx="${i}" data-field="start" value="${minToTime(b[0])}">
       <span class="sep">—</span>
       <input type="time" data-idx="${i}" data-field="end" value="${minToTime(b[1])}">
       <button class="icon-btn danger" data-del="${i}">×</button>
-    </div>
+    </div>`
   ).join('');
   el.querySelectorAll('input[type="time"]').forEach(inp => {
     inp.oninput = () => {
@@ -635,7 +636,7 @@ document.querySelectorAll('.tab').forEach(t => {
     document.getElementById('tab-' + t.dataset.tab).classList.remove('hidden');
   };
 });
-[03.12.2026 22:44] фывфыв: document.getElementById('add-lesson').onclick = () => {
+document.getElementById('add-lesson').onclick = () => {
   if (!editState.schedule[editDay]) editState.schedule[editDay] = [];
   editState.schedule[editDay].push('');
   renderEditor();
@@ -665,7 +666,7 @@ document.getElementById('reset-btn').onclick = () => {
   };
   renderEditor();
 };
-setInterval(render, 1000);
+window.__tick = setInterval(render, 1000);
 
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
